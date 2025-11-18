@@ -1,0 +1,31 @@
+<div class="max-w-4xl mx-auto">
+  <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-6">Pametna Smeća: Kalendar Odvoza</h1>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Calendar Placeholder -->
+    <div class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+      <h2 class="text-xl font-semibold mb-4 text-gray-800 dark:text-gray-200">Kalendar</h2>
+      <div class="h-96 bg-gray-200 dark:bg-gray-700 rounded-md flex items-center justify-center">
+        <p class="text-gray-500 dark:text-gray-400">Interaktivni kalendar je u pripremi...</p>
+      </div>
+    </div>
+
+    <!-- Schedule List -->
+    <div class="lg:col-span-1 bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+      <h2 class="text-xl font-semibold mb-4 text-gray-800 dark:text-gray-200">Raspored za sedmicu</h2>
+      <ul class="space-y-4">
+        @for(schedule of schedules(); track schedule.dayOfWeek) {
+          <li class="p-4 rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/50">
+            <p class="font-bold text-blue-600 dark:text-blue-400">{{ schedule.dayOfWeek }}</p>
+            <p class="text-md font-semibold text-gray-800 dark:text-gray-200">{{ schedule.type }}</p>
+            <p class="text-sm text-gray-600 dark:text-gray-400">Kvart: {{ schedule.neighborhood }}</p>
+          </li>
+        } @empty {
+           <li class="text-center py-4 text-gray-500 dark:text-gray-400">
+             Nema rasporeda za prikaz.
+           </li>
+        }
+      </ul>
+    </div>
+  </div>
+</div>

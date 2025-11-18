@@ -1,0 +1,65 @@
+<div class="max-w-4xl mx-auto">
+  <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-6">Javni Prevoz</h1>
+
+  <!-- Tabs -->
+  <div class="mb-6">
+    <div class="border-b border-gray-200 dark:border-gray-700">
+      <nav class="-mb-px flex space-x-8" aria-label="Tabs">
+        <button
+          (click)="selectTab('taksi')"
+          [class]="'whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ' + (activeTab() === 'taksi' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:border-gray-500')">
+          Taksi
+        </button>
+        <button
+          (click)="selectTab('autobus')"
+          [class]="'whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ' + (activeTab() === 'autobus' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:border-gray-500')">
+          Autobus
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Tab Content -->
+  <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md">
+    @switch (activeTab()) {
+      @case ('taksi') {
+        <ul class="divide-y divide-gray-200 dark:divide-gray-700">
+          @for (taksi of taksiSluzbe(); track taksi.id) {
+            <li class="p-4 flex justify-between items-center">
+              <span class="font-medium text-gray-800 dark:text-gray-200">{{ taksi.name }}</span>
+              <a [href]="'tel:' + taksi.phone" class="px-4 py-2 text-sm bg-blue-500 text-white font-semibold rounded-md hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition">
+                Pozovi {{ taksi.phone }}
+              </a>
+            </li>
+          }
+        </ul>
+      }
+      @case ('autobus') {
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+            <thead class="bg-gray-50 dark:bg-gray-700/50">
+              <tr>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Linija</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Relacija</th>
+              </tr>
+            </thead>
+            <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+              @for (linija of autobuskeLinije(); track linija.id) {
+                <tr>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">{{ linija.name }}</td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">{{ linija.route }}</td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="2" class="px-6 py-4 text-center text-gray-500 dark:text-gray-400">
+                    Nema dostupnih informacija o autobuskim linijama.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  </div>
+</div>

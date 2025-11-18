@@ -1,0 +1,55 @@
+<div class="max-w-2xl mx-auto">
+  <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-6">Plaćanje Računa</h1>
+
+  <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-8">
+    <form [formGroup]="paymentForm" (ngSubmit)="submitPayment()">
+      <div class="space-y-6">
+        <!-- Amount -->
+        <div>
+          <label for="amount" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Iznos (KM)</label>
+          <div class="mt-1 relative rounded-md shadow-sm">
+             <input type="number" id="amount" formControlName="amount" class="block w-full pr-12 p-3 border-gray-300 dark:border-gray-600 rounded-md bg-gray-50 dark:bg-gray-700 focus:ring-blue-500 focus:border-blue-500" placeholder="0.00">
+             <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                <span class="text-gray-500 sm:text-sm">BAM</span>
+             </div>
+          </div>
+          @if (paymentForm.get('amount')?.invalid && (paymentForm.get('amount')?.dirty || paymentForm.get('amount')?.touched)) {
+            <p class="mt-2 text-sm text-red-600 dark:text-red-400">
+              Unesite ispravan iznos.
+            </p>
+          }
+        </div>
+        
+        <!-- Purpose -->
+        <div>
+           <label for="purpose" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Svrha uplate</label>
+           <div class="mt-1">
+              <textarea id="purpose" formControlName="purpose" rows="3" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-md bg-gray-50 dark:bg-gray-700 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition" placeholder="Npr. Račun za struju"></textarea>
+           </div>
+           @if (paymentForm.get('purpose')?.invalid && (paymentForm.get('purpose')?.dirty || paymentForm.get('purpose')?.touched)) {
+            <p class="mt-2 text-sm text-red-600 dark:text-red-400">
+              Svrha uplate je obavezna.
+            </p>
+          }
+        </div>
+
+        <!-- QR Code Button -->
+        <div>
+          <button type="button" (click)="scanQRCode()" class="w-full flex justify-center items-center px-4 py-3 border border-dashed border-gray-400 dark:border-gray-500 text-sm font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+            <svg class="w-6 h-6 mr-2 text-gray-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.5a.75.75 0 00-.75.75v13.5c0 .414.336.75.75.75h16.5a.75.75 0 00.75-.75V5.25a.75.75 0 00-.75-.75H3.75zM10.5 8.25V15.75m-3.75-3.75h7.5" /></svg>
+            Učitaj podatke sa QR koda
+          </button>
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <div class="mt-8 border-t border-gray-200 dark:border-gray-700 pt-6">
+         <div class="flex justify-end">
+            <button type="submit" [disabled]="paymentForm.invalid" class="px-8 py-3 bg-blue-600 text-white font-semibold rounded-md hover:bg-blue-700 disabled:bg-blue-300 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition">
+              Izvrši Plaćanje
+            </button>
+         </div>
+      </div>
+    </form>
+  </div>
+</div>

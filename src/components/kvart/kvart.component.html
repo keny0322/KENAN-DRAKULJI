@@ -1,0 +1,77 @@
+<div class="max-w-3xl mx-auto space-y-8">
+  <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Moj Kvart: Vaše Naselje</h1>
+
+  <!-- New Post Form -->
+  <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+    <h2 class="text-xl font-semibold mb-4">Nova objava</h2>
+    <form [formGroup]="postForm" (ngSubmit)="addPost()">
+      <textarea
+        formControlName="content"
+        (input)="onTextChange($event)"
+        rows="4"
+        class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-md bg-gray-50 dark:bg-gray-700 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+        placeholder="Šta se dešava u vašem kvartu?"></textarea>
+      
+      <!-- Gemini Analysis Section -->
+      <div class="mt-3 min-h-[4rem] p-3 bg-gray-100 dark:bg-gray-700 rounded-md">
+        <p class="text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">AI Analiza objave:</p>
+        @if(isAnalyzing()) {
+          <div class="flex items-center text-gray-500 dark:text-gray-400">
+            <svg class="animate-spin -ml-1 mr-3 h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <span>Analiziram...</span>
+          </div>
+        } @else if (analysisResult(); as result) {
+          <div class="space-y-1">
+            <p class="text-sm">
+              <strong>Sentiment:</strong>
+              <span [class]="'font-semibold px-2 py-0.5 rounded-full text-xs text-white bg-' + getSentimentColor(result.sentiment) + '-500'">
+                {{ result.sentiment }}
+              </span>
+            </p>
+            <p class="text-sm text-gray-700 dark:text-gray-200">
+              <strong>Sažetak:</strong> {{ result.summary }}
+            </p>
+          </div>
+        } @else {
+           <p class="text-sm text-gray-500 dark:text-gray-400">Počnite tipkati za analizu...</p>
+        }
+      </div>
+
+      <div class="flex justify-end mt-4">
+        <button
+          type="submit"
+          [disabled]="!postForm.valid || !postForm.get('content')?.value"
+          class="px-6 py-2 bg-blue-600 text-white font-semibold rounded-md hover:bg-blue-700 disabled:bg-blue-300 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition">
+          Objavi
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Posts Feed -->
+  <div class="space-y-6">
+    <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Objave</h2>
+    @for (post of posts(); track post.id) {
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-5">
+        <div class="flex items-start">
+          <img class="h-10 w-10 rounded-full mr-4" [src]="getUser(post.userId).avatar" alt="Avatar">
+          <div class="flex-1">
+            <div class="flex items-baseline justify-between">
+              <p class="font-semibold text-gray-900 dark:text-white">{{ getUser(post.userId).name }}</p>
+              <p class="text-xs text-gray-500 dark:text-gray-400">{{ formatTimestamp(post.timestamp) }}</p>
+            </div>
+            <p class="text-sm text-gray-500 dark:text-gray-400">u kvartu {{ post.neighborhood }}</p>
+            <p class="mt-3 text-gray-700 dark:text-gray-300 whitespace-pre-wrap">{{ post.content }}</p>
+          </div>
+        </div>
+      </div>
+    } @empty {
+        <div class="text-center py-8 bg-white dark:bg-gray-800 rounded-lg shadow-md">
+            <p class="text-gray-500 dark:text-gray-400">Nema objava u vašem kvartu. Budite prvi!</p>
+        </div>
+    }
+  </div>
+</div>

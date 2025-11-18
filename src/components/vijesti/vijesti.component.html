@@ -1,0 +1,117 @@
+<div class="max-w-4xl mx-auto">
+  <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-6">Najnovije Vijesti iz Zenice</h1>
+
+  @if (loading()) {
+    <div class="flex justify-center items-center py-20">
+      <div class="flex items-center text-gray-500 dark:text-gray-400">
+        <svg class="animate-spin -ml-1 mr-3 h-8 w-8" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+        <span class="text-lg">Učitavam najnovije vijesti...</span>
+      </div>
+    </div>
+  } @else if (error(); as errorMessage) {
+    <div class="bg-red-100 dark:bg-red-900/50 border border-red-400 dark:border-red-600 text-red-700 dark:text-red-200 px-4 py-3 rounded-lg" role="alert">
+      <strong class="font-bold">Greška!</strong>
+      <span class="block sm:inline">{{ errorMessage }}</span>
+    </div>
+  } @else {
+    <div class="space-y-6">
+      @for (item of newsItems(); track item.id) {
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg overflow-hidden flex flex-col md:flex-row transform hover:-translate-y-1 transition-transform duration-300">
+          <img [src]="item.imageUrl" [alt]="'Slika za vijest: ' + item.title" loading="lazy" class="h-48 w-full md:w-48 object-cover flex-shrink-0 bg-gray-200 dark:bg-gray-700">
+          
+          <div class="p-6 flex flex-col justify-between flex-1">
+            <div>
+              <div class="flex items-baseline justify-between">
+                  <p class="text-sm text-blue-600 dark:text-blue-400 font-semibold">Lokalne Vijesti</p>
+                  <p class="text-xs text-gray-500 dark:text-gray-400">{{ formatTimestamp(item.timestamp) }}</p>
+              </div>
+              <h3 class="mt-1 text-xl font-bold text-gray-900 dark:text-white">{{ item.title }}</h3>
+              <p class="mt-2 text-gray-600 dark:text-gray-300">{{ item.summary }}</p>
+            </div>
+            <div class="mt-4 flex items-center justify-between">
+              <button (click)="selectNewsItem(item)" class="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline">Pročitaj više &rarr;</button>
+              <button (click)="shareNews(item)" class="p-2 rounded-full text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                 <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.195.025.39.044.586.06.337.034.68.056 1.028.068m-1.614-1.46c.331-.195.69-.368 1.06-.506a2.25 2.25 0 012.122 2.122c-.138.37-.31.729-.506 1.06m-2.122 2.122a2.25 2.25 0 002.122-2.122c.138-.37.31-.729.506-1.06M12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 100-18 9 9 0 000 18z" />
+                 </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      } @empty {
+          <div class="text-center py-8 bg-white dark:bg-gray-800 rounded-lg shadow-md">
+              <p class="text-gray-500 dark:text-gray-400">Trenutno nema novih vijesti.</p>
+          </div>
+      }
+    </div>
+
+    <!-- News Sources -->
+    @if (sources().length > 0) {
+      <div class="mt-10 pt-6 border-t border-gray-200 dark:border-gray-700">
+        <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-3">Izvori Vijesti</h2>
+        <ul class="space-y-2 list-disc list-inside">
+          @for(source of sources(); track source.web.uri) {
+            <li>
+              <a [href]="source.web.uri" target="_blank" rel="noopener noreferrer" class="text-sm text-blue-600 dark:text-blue-400 hover:underline">
+                {{ source.web.title || source.web.uri }}
+              </a>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  }
+
+  <!-- News Detail Modal -->
+  @if (selectedNewsItem(); as item) {
+    <!-- Backdrop -->
+    <div 
+      (click)="closeModal()"
+      class="fixed inset-0 z-50 bg-gray-900/75 transition-opacity duration-300 ease-in-out">
+    </div>
+    
+    <!-- Modal Dialog -->
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div 
+        (click)="$event.stopPropagation()"
+        class="bg-white dark:bg-gray-800 rounded-lg shadow-xl w-full max-w-2xl transform transition-all duration-300 ease-in-out">
+        
+        <!-- Modal Header -->
+        <div class="flex items-start justify-between p-5 border-b border-gray-200 dark:border-gray-700 rounded-t">
+          <h3 class="text-xl font-semibold text-gray-900 dark:text-white">
+            {{ item.title }}
+          </h3>
+          <button type="button" (click)="closeModal()" class="text-gray-400 bg-transparent hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg text-sm p-1.5 ml-auto inline-flex items-center">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
+          </button>
+        </div>
+        
+        <!-- Modal Body -->
+        <div class="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
+           <img [src]="item.imageUrl" [alt]="'Slika za vijest: ' + item.title" loading="lazy" class="w-full h-64 object-cover rounded-md mb-4 bg-gray-200 dark:bg-gray-700">
+           <p class="text-base leading-relaxed text-gray-600 dark:text-gray-300 whitespace-pre-wrap">
+             {{ item.body }}
+           </p>
+        </div>
+        
+        <!-- Modal Footer -->
+        <div class="flex items-center justify-between p-4 border-t border-gray-200 dark:border-gray-700 rounded-b">
+          <button (click)="shareNews(item)" type="button" class="flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 font-semibold rounded-md hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-400 transition">
+             <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.195.025.39.044.586.06.337.034.68.056 1.028.068m-1.614-1.46c.331-.195.69-.368 1.06-.506a2.25 2.25 0 012.122 2.122c-.138.37-.31.729-.506 1.06m-2.122 2.122a2.25 2.25 0 002.122-2.122c.138-.37.31-.729.506-1.06M12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 100-18 9 9 0 000 18z" />
+             </svg>
+            <span>Podijeli</span>
+          </button>
+          <button (click)="closeModal()" type="button" class="px-6 py-2 bg-blue-600 text-white font-semibold rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition">
+            Zatvori
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

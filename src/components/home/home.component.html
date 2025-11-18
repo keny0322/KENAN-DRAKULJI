@@ -1,0 +1,32 @@
+<div class="space-y-8">
+  <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Dobrodošli u Zenicu</h1>
+
+  <!-- Event Section -->
+  <div>
+    <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">Aktuelni Događaji</h2>
+    @if(events().length > 0) {
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        @for(event of events(); track event.id) {
+          <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg overflow-hidden transform hover:scale-105 transition-transform duration-300">
+            <img class="w-full h-48 object-cover" [src]="event.imageUrl" alt="Slika događaja">
+            <div class="p-6">
+              <h3 class="font-bold text-xl mb-2 text-gray-900 dark:text-white">{{ event.title }}</h3>
+              <p class="text-gray-700 dark:text-gray-300 text-base mb-4">{{ event.description }}</p>
+              <p class="text-sm text-blue-600 dark:text-blue-400 font-semibold">{{ event.date }}</p>
+            </div>
+          </div>
+        }
+      </div>
+    } @else {
+      <p class="text-gray-500 dark:text-gray-400">Nema najavljenih događaja.</p>
+    }
+  </div>
+
+  <!-- News Placeholder Section -->
+  <div>
+    <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">Najnovije Vijesti</h2>
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+        <p class="text-gray-500 dark:text-gray-400">Sekcija za vijesti je u pripremi...</p>
+    </div>
+  </div>
+</div>
